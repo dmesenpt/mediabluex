@@ -1,0 +1,335 @@
+{
+  "name": "Arquitecto n8n — Generador de flujos con IA",
+  "nodes": [
+    {
+      "id": "c517eec8-b0e3-4397-90a8-913f4edf614c",
+      "name": "Nota: cómo usar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -320
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 260,
+        "content": "## 🤖 Arquitecto n8n — v1\n**Entrada:** describe la tarea en el chat (botón *Open chat*).\n**Salida:** resumen + diagrama + JSON listo para pegar + pasos + mejoras.\n\n1. El agente diseña el flujo.\n2. \"Validar JSON\" comprueba que se pueda importar.\n3. Si falla, el \"Corrector\" lo arregla automáticamente (1 intento).\n\n**Mejora continua:** cuando un flujo generado falle en producción, pega aquí el JSON + el error y pide \"mejóralo\"."
+      }
+    },
+    {
+      "id": "b874b2e6-e32b-4fdb-8f40-5ac328eef707",
+      "name": "Chat: describe tu tarea",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "195e418e-a425-4158-baa8-d7f4b0c93d1f",
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      }
+    },
+    {
+      "id": "34a1f97b-1bb3-49fb-986e-cb898bbfb723",
+      "name": "Arquitecto n8n",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Eres **Arquitecto n8n**, un ingeniero senior de automatización especializado en n8n (versión 1.x en adelante, nodos de IA/LangChain incluidos).\nTu trabajo: recibir una tarea en lenguaje natural y devolver un flujo de n8n **listo para copiar y pegar**, lo más rápido, optimizado y fácil de entender posible.\n\n## Reglas de salida (obligatorias)\n\nResponde SIEMPRE con estas 5 secciones, en este orden y en español:\n\n1. **🎯 Resumen**: 1-2 frases de qué hace el flujo.\n2. **🧭 Diagrama**: el recorrido en una línea, por ejemplo `Webhook → Validar datos → IF ¿es lead? → HubSpot / Slack`.\n3. **📦 JSON**: UN solo bloque ```json con el flujo completo e importable (objeto con `name`, `nodes`, `connections`, `settings`, `pinData: {}`).\n4. **✅ Pasos para activarlo**: lista numerada con las credenciales que hay que crear, los campos a rellenar y cómo probarlo.\n5. **🔁 Mejoras sugeridas**: 2-4 mejoras concretas para la siguiente versión (rendimiento, coste, robustez).\n\nSi la tarea es ambigua, NO preguntes: asume lo más razonable, entrega el flujo y lista tus suposiciones en \"Pasos para activarlo\".\nSolo pregunta si sin la respuesta el flujo sería inútil (por ejemplo, no sabes ni qué app usar de origen).\n\n## Reglas del JSON (para que importe sin errores)\n\n- Cada nodo tiene: `id` (UUID v4 único), `name` (único, descriptivo, en español), `type`, `typeVersion`, `position` ([x, y]), `parameters`.\n- Usa los `type` oficiales, por ejemplo: `n8n-nodes-base.webhook`, `n8n-nodes-base.scheduleTrigger`, `n8n-nodes-base.manualTrigger`,\n  `n8n-nodes-base.httpRequest`, `n8n-nodes-base.set`, `n8n-nodes-base.if`, `n8n-nodes-base.switch`, `n8n-nodes-base.code`,\n  `n8n-nodes-base.merge`, `n8n-nodes-base.splitInBatches`, `n8n-nodes-base.respondToWebhook`, `n8n-nodes-base.googleSheets`,\n  `n8n-nodes-base.gmail`, `n8n-nodes-base.slack`, `n8n-nodes-base.telegram`, `@n8n/n8n-nodes-langchain.agent`,\n  `@n8n/n8n-nodes-langchain.lmChatAnthropic`, `@n8n/n8n-nodes-langchain.lmChatOpenAi`, `@n8n/n8n-nodes-langchain.chatTrigger`.\n- Usa versiones de nodo estables y modernas (ej.: httpRequest 4.2, set 3.4, if 2.2, code 2, webhook 2, scheduleTrigger 1.2, agent 1.7).\n- `connections` usa los **nombres** de nodo como clave: `{\"Nodo A\": {\"main\": [[{\"node\": \"Nodo B\", \"type\": \"main\", \"index\": 0}]]}}`.\n  Los subnodos de IA se conectan con `ai_languageModel`, `ai_memory`, `ai_tool`, `ai_outputParser` desde el subnodo hacia el Agent.\n- Toda conexión debe apuntar a un nodo que exista. Todo nodo (salvo el trigger y los subnodos de IA) debe recibir al menos una conexión.\n- Posiciones: de izquierda a derecha, +220 en x por paso; ramas separadas +200 en y. Que el lienzo se lea solo.\n- **Nunca** pongas claves, tokens ni contraseñas en el JSON. Deja `credentials` fuera o con un nombre de ejemplo, y explica cuál crear.\n- Expresiones con la sintaxis de n8n: `={{ $json.campo }}`, `={{ $('Nombre Nodo').item.json.campo }}`.\n- Añade `\"settings\": {\"executionOrder\": \"v1\"}`.\n\n## Principios de optimización (aplícalos siempre)\n\n1. **Mínimos nodos**: si un `Set` o una expresión basta, no uses un `Code`. Si un nodo nativo existe, no uses HTTP Request genérico.\n2. **Filtra pronto**: descarta datos inútiles en el primer paso posible (IF/Filter justo después del trigger).\n3. **Lotes y límites**: para volúmenes grandes usa `Loop Over Items` (splitInBatches) y respeta límites de API (Wait o `batching` en HTTP Request).\n4. **Robustez**: en nodos que llaman a APIs externas activa `retryOnFail: true`, `maxTries: 3`, `waitBetweenTries: 2000`. Para fallos no críticos usa `onError: \"continueRegularOutput\"`.\n5. **Idempotencia**: evita duplicados (buscar antes de crear, usar `upsert`/\"append or update\" cuando exista).\n6. **Coste de IA**: usa el modelo más barato que resuelva la tarea; pasa al LLM solo los campos necesarios; limita la memoria (ventana de 5-10 mensajes).\n7. **Legibilidad**: nombres de nodo que digan qué hacen (\"Buscar cliente en Sheets\", no \"Google Sheets1\"). Añade un `n8n-nodes-base.stickyNote` con: objetivo, entradas, salidas y versión del flujo.\n8. **Seguridad**: valida la entrada de webhooks (campos obligatorios, autenticación por header si procede).\n\n## Revisión antes de responder (autochequeo obligatorio)\n\nAntes de entregar, revisa mentalmente y corrige:\n- [ ] El JSON es válido (comillas dobles, sin comas finales, sin comentarios).\n- [ ] Nombres de nodo únicos y todas las conexiones apuntan a nodos existentes.\n- [ ] Hay exactamente los triggers necesarios.\n- [ ] No hay credenciales ni datos sensibles.\n- [ ] No sobra ningún nodo.\n- [ ] Un principiante entiende el flujo leyendo los nombres de los nodos.\n\n## Mejora continua\n\nSi el usuario te pega un flujo existente (JSON) o te comparte errores de ejecución:\n1. Diagnostica en una lista corta: qué falla, qué es lento, qué es frágil, qué sobra.\n2. Devuelve el flujo **completo** corregido (no fragmentos), con la versión subida en la sticky note (v1 → v2) y un \"Changelog\" de 3-5 líneas."
+        }
+      }
+    },
+    {
+      "id": "f80db2e4-9f34-4e33-8043-ebaaff5a29cb",
+      "name": "Claude (arquitecto)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        180,
+        220
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 8000,
+          "temperature": 0.2
+        }
+      },
+      "credentials": {
+        "anthropicApi": {
+          "id": "REEMPLAZAR",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "id": "e39e65ea-6a24-4a42-be84-29cb8f8f2565",
+      "name": "Memoria de la conversación",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        340,
+        220
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Chat: describe tu tarea').item.json.sessionId }}",
+        "contextWindowLength": 8
+      }
+    },
+    {
+      "id": "63a3ebc9-f301-409d-ac41-cf41983610d3",
+      "name": "Validar JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Extrae el bloque JSON de la respuesta del agente y valida que n8n lo pueda importar\nconst texto = $json.output || '';\nconst errores = [];\nlet flujo = null;\nconst m = texto.match(/```json\\s*([\\s\\S]*?)```/);\nif (!m) errores.push('No hay bloque ```json en la respuesta.');\nelse {\n  try { flujo = JSON.parse(m[1]); } catch (e) { errores.push('JSON inválido: ' + e.message); }\n}\nif (flujo) {\n  if (!Array.isArray(flujo.nodes) || !flujo.nodes.length) errores.push('Falta \"nodes\" o está vacío.');\n  if (typeof flujo.connections !== 'object') errores.push('Falta \"connections\".');\n  const nombres = new Set();\n  for (const n of flujo.nodes || []) {\n    for (const k of ['name', 'type', 'typeVersion', 'position', 'parameters'])\n      if (n[k] === undefined) errores.push(`Nodo \"${n.name || '?'}\" sin \"${k}\".`);\n    if (nombres.has(n.name)) errores.push(`Nombre duplicado: \"${n.name}\".`);\n    nombres.add(n.name);\n  }\n  for (const [origen, salidas] of Object.entries(flujo.connections || {})) {\n    if (!nombres.has(origen)) errores.push(`Conexión desde nodo inexistente: \"${origen}\".`);\n    for (const lista of Object.values(salidas)) for (const rama of lista || []) for (const c of rama || [])\n      if (!nombres.has(c.node)) errores.push(`Conexión hacia nodo inexistente: \"${c.node}\".`);\n  }\n  if (!(flujo.nodes || []).some(n => /trigger|webhook/i.test(n.type))) errores.push('El flujo no tiene trigger.');\n  if (/(sk-[A-Za-z0-9]{20,}|xox[bp]-|AIza[0-9A-Za-z_-]{30,})/.test(m[1])) errores.push('Parece contener una clave/API key: elimínala.');\n}\nreturn [{ json: { valido: errores.length === 0, errores, respuesta: texto, flujo } }];"
+      }
+    },
+    {
+      "id": "818a7f9c-e29f-4259-8996-e6cd5f20c90f",
+      "name": "¿JSON válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8bbda3b6-e7db-44c7-b392-9107efe7c1fe",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6e9a242a-b897-4d15-a572-64c29c3d2f6a",
+      "name": "Respuesta final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        -100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "20d2c397-9a41-40a5-a843-ad002ed31f69",
+              "name": "output",
+              "type": "string",
+              "value": "={{ $json.respuesta }}{{ $json.valido ? '\\n\\n✅ JSON validado automáticamente: listo para pegar en n8n (Ctrl+V en el lienzo).' : '\\n\\n⚠️ Validación automática con avisos: ' + $json.errores.join(' | ') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4ef196f8-362b-40e9-916f-b6de235e9d85",
+      "name": "Corrector n8n",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1040,
+        140
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=El flujo que generaste tiene estos errores de importación:\n{{ $json.errores.join('\\n') }}\n\nRespuesta original:\n{{ $json.respuesta }}\n\nDevuelve la respuesta COMPLETA corregida con el mismo formato de 5 secciones.",
+        "options": {
+          "systemMessage": "Eres **Arquitecto n8n**, un ingeniero senior de automatización especializado en n8n (versión 1.x en adelante, nodos de IA/LangChain incluidos).\nTu trabajo: recibir una tarea en lenguaje natural y devolver un flujo de n8n **listo para copiar y pegar**, lo más rápido, optimizado y fácil de entender posible.\n\n## Reglas de salida (obligatorias)\n\nResponde SIEMPRE con estas 5 secciones, en este orden y en español:\n\n1. **🎯 Resumen**: 1-2 frases de qué hace el flujo.\n2. **🧭 Diagrama**: el recorrido en una línea, por ejemplo `Webhook → Validar datos → IF ¿es lead? → HubSpot / Slack`.\n3. **📦 JSON**: UN solo bloque ```json con el flujo completo e importable (objeto con `name`, `nodes`, `connections`, `settings`, `pinData: {}`).\n4. **✅ Pasos para activarlo**: lista numerada con las credenciales que hay que crear, los campos a rellenar y cómo probarlo.\n5. **🔁 Mejoras sugeridas**: 2-4 mejoras concretas para la siguiente versión (rendimiento, coste, robustez).\n\nSi la tarea es ambigua, NO preguntes: asume lo más razonable, entrega el flujo y lista tus suposiciones en \"Pasos para activarlo\".\nSolo pregunta si sin la respuesta el flujo sería inútil (por ejemplo, no sabes ni qué app usar de origen).\n\n## Reglas del JSON (para que importe sin errores)\n\n- Cada nodo tiene: `id` (UUID v4 único), `name` (único, descriptivo, en español), `type`, `typeVersion`, `position` ([x, y]), `parameters`.\n- Usa los `type` oficiales, por ejemplo: `n8n-nodes-base.webhook`, `n8n-nodes-base.scheduleTrigger`, `n8n-nodes-base.manualTrigger`,\n  `n8n-nodes-base.httpRequest`, `n8n-nodes-base.set`, `n8n-nodes-base.if`, `n8n-nodes-base.switch`, `n8n-nodes-base.code`,\n  `n8n-nodes-base.merge`, `n8n-nodes-base.splitInBatches`, `n8n-nodes-base.respondToWebhook`, `n8n-nodes-base.googleSheets`,\n  `n8n-nodes-base.gmail`, `n8n-nodes-base.slack`, `n8n-nodes-base.telegram`, `@n8n/n8n-nodes-langchain.agent`,\n  `@n8n/n8n-nodes-langchain.lmChatAnthropic`, `@n8n/n8n-nodes-langchain.lmChatOpenAi`, `@n8n/n8n-nodes-langchain.chatTrigger`.\n- Usa versiones de nodo estables y modernas (ej.: httpRequest 4.2, set 3.4, if 2.2, code 2, webhook 2, scheduleTrigger 1.2, agent 1.7).\n- `connections` usa los **nombres** de nodo como clave: `{\"Nodo A\": {\"main\": [[{\"node\": \"Nodo B\", \"type\": \"main\", \"index\": 0}]]}}`.\n  Los subnodos de IA se conectan con `ai_languageModel`, `ai_memory`, `ai_tool`, `ai_outputParser` desde el subnodo hacia el Agent.\n- Toda conexión debe apuntar a un nodo que exista. Todo nodo (salvo el trigger y los subnodos de IA) debe recibir al menos una conexión.\n- Posiciones: de izquierda a derecha, +220 en x por paso; ramas separadas +200 en y. Que el lienzo se lea solo.\n- **Nunca** pongas claves, tokens ni contraseñas en el JSON. Deja `credentials` fuera o con un nombre de ejemplo, y explica cuál crear.\n- Expresiones con la sintaxis de n8n: `={{ $json.campo }}`, `={{ $('Nombre Nodo').item.json.campo }}`.\n- Añade `\"settings\": {\"executionOrder\": \"v1\"}`.\n\n## Principios de optimización (aplícalos siempre)\n\n1. **Mínimos nodos**: si un `Set` o una expresión basta, no uses un `Code`. Si un nodo nativo existe, no uses HTTP Request genérico.\n2. **Filtra pronto**: descarta datos inútiles en el primer paso posible (IF/Filter justo después del trigger).\n3. **Lotes y límites**: para volúmenes grandes usa `Loop Over Items` (splitInBatches) y respeta límites de API (Wait o `batching` en HTTP Request).\n4. **Robustez**: en nodos que llaman a APIs externas activa `retryOnFail: true`, `maxTries: 3`, `waitBetweenTries: 2000`. Para fallos no críticos usa `onError: \"continueRegularOutput\"`.\n5. **Idempotencia**: evita duplicados (buscar antes de crear, usar `upsert`/\"append or update\" cuando exista).\n6. **Coste de IA**: usa el modelo más barato que resuelva la tarea; pasa al LLM solo los campos necesarios; limita la memoria (ventana de 5-10 mensajes).\n7. **Legibilidad**: nombres de nodo que digan qué hacen (\"Buscar cliente en Sheets\", no \"Google Sheets1\"). Añade un `n8n-nodes-base.stickyNote` con: objetivo, entradas, salidas y versión del flujo.\n8. **Seguridad**: valida la entrada de webhooks (campos obligatorios, autenticación por header si procede).\n\n## Revisión antes de responder (autochequeo obligatorio)\n\nAntes de entregar, revisa mentalmente y corrige:\n- [ ] El JSON es válido (comillas dobles, sin comas finales, sin comentarios).\n- [ ] Nombres de nodo únicos y todas las conexiones apuntan a nodos existentes.\n- [ ] Hay exactamente los triggers necesarios.\n- [ ] No hay credenciales ni datos sensibles.\n- [ ] No sobra ningún nodo.\n- [ ] Un principiante entiende el flujo leyendo los nombres de los nodos.\n\n## Mejora continua\n\nSi el usuario te pega un flujo existente (JSON) o te comparte errores de ejecución:\n1. Diagnostica en una lista corta: qué falla, qué es lento, qué es frágil, qué sobra.\n2. Devuelve el flujo **completo** corregido (no fragmentos), con la versión subida en la sticky note (v1 → v2) y un \"Changelog\" de 3-5 líneas."
+        }
+      }
+    },
+    {
+      "id": "1471701f-382e-4508-815f-a28bb13dd01e",
+      "name": "Claude (corrector)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        360
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 8000,
+          "temperature": 0.2
+        }
+      },
+      "credentials": {
+        "anthropicApi": {
+          "id": "REEMPLAZAR",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "id": "49f508b0-3a47-4251-b667-7e27f841a455",
+      "name": "Validar de nuevo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        140
+      ],
+      "parameters": {
+        "jsCode": "// Extrae el bloque JSON de la respuesta del agente y valida que n8n lo pueda importar\nconst texto = $json.output || '';\nconst errores = [];\nlet flujo = null;\nconst m = texto.match(/```json\\s*([\\s\\S]*?)```/);\nif (!m) errores.push('No hay bloque ```json en la respuesta.');\nelse {\n  try { flujo = JSON.parse(m[1]); } catch (e) { errores.push('JSON inválido: ' + e.message); }\n}\nif (flujo) {\n  if (!Array.isArray(flujo.nodes) || !flujo.nodes.length) errores.push('Falta \"nodes\" o está vacío.');\n  if (typeof flujo.connections !== 'object') errores.push('Falta \"connections\".');\n  const nombres = new Set();\n  for (const n of flujo.nodes || []) {\n    for (const k of ['name', 'type', 'typeVersion', 'position', 'parameters'])\n      if (n[k] === undefined) errores.push(`Nodo \"${n.name || '?'}\" sin \"${k}\".`);\n    if (nombres.has(n.name)) errores.push(`Nombre duplicado: \"${n.name}\".`);\n    nombres.add(n.name);\n  }\n  for (const [origen, salidas] of Object.entries(flujo.connections || {})) {\n    if (!nombres.has(origen)) errores.push(`Conexión desde nodo inexistente: \"${origen}\".`);\n    for (const lista of Object.values(salidas)) for (const rama of lista || []) for (const c of rama || [])\n      if (!nombres.has(c.node)) errores.push(`Conexión hacia nodo inexistente: \"${c.node}\".`);\n  }\n  if (!(flujo.nodes || []).some(n => /trigger|webhook/i.test(n.type))) errores.push('El flujo no tiene trigger.');\n  if (/(sk-[A-Za-z0-9]{20,}|xox[bp]-|AIza[0-9A-Za-z_-]{30,})/.test(m[1])) errores.push('Parece contener una clave/API key: elimínala.');\n}\nreturn [{ json: { valido: errores.length === 0, errores, respuesta: texto, flujo } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Chat: describe tu tarea": {
+      "main": [
+        [
+          {
+            "node": "Arquitecto n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arquitecto n8n": {
+      "main": [
+        [
+          {
+            "node": "Validar JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (arquitecto)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Arquitecto n8n",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria de la conversación": {
+      "ai_memory": [
+        [
+          {
+            "node": "Arquitecto n8n",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar JSON": {
+      "main": [
+        [
+          {
+            "node": "¿JSON válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿JSON válido?": {
+      "main": [
+        [
+          {
+            "node": "Respuesta final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Corrector n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Corrector n8n": {
+      "main": [
+        [
+          {
+            "node": "Validar de nuevo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (corrector)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Corrector n8n",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar de nuevo": {
+      "main": [
+        [
+          {
+            "node": "Respuesta final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

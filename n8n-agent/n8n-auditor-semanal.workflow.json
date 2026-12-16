@@ -1,0 +1,278 @@
+{
+  "name": "Auditor semanal de flujos n8n (mejora continua)",
+  "nodes": [
+    {
+      "id": "cf81499d-9ebc-457b-9824-cf207f7b8ff5",
+      "name": "Nota: auditor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -300
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 220,
+        "content": "## 🔁 Auditor semanal de flujos — v1\nCada lunes revisa todos los flujos ACTIVOS de tu n8n con IA y te envía un informe por email con nota, riesgos y la mejora nº1 de cada uno.\n\n**Credenciales:** n8n API (Settings → n8n API → Create API key), Anthropic, Gmail.\n**Cambia** el email destino en \"Enviar informe\"."
+      }
+    },
+    {
+      "id": "af9a2220-9b74-4b03-b420-85af1010be02",
+      "name": "Cada lunes 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5edbf37e-eb21-48a0-9a09-f696df375676",
+      "name": "Obtener flujos activos",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "workflow",
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "activeWorkflows": true
+        },
+        "requestOptions": {}
+      },
+      "credentials": {
+        "n8nApi": {
+          "id": "REEMPLAZAR",
+          "name": "n8n account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "4453cde3-861d-411b-82b8-183f6f1c9bba",
+      "name": "Resumir flujo (ahorra tokens)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Solo enviamos al LLM lo necesario: nombres, tipos, parámetros y conexiones\nconst w = $json;\nreturn { json: {\n  id: w.id,\n  nombre: w.name,\n  nodos: (w.nodes || []).map(n => ({ name: n.name, type: n.type, v: n.typeVersion, retry: !!n.retryOnFail, onError: n.onError || null, parameters: n.parameters })),\n  connections: w.connections,\n} };"
+      }
+    },
+    {
+      "id": "6635de74-ff8c-43c6-a495-8dba713212be",
+      "name": "Auditor IA",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres auditor senior de n8n. Analiza este flujo y responde en español, en HTML simple (<h3>, <ul>, <li>, <b>), máximo 12 líneas:\n1) Nota de salud 1-10.\n2) Riesgos (errores sin manejar, falta de reintentos, credenciales/datos sensibles, duplicados).\n3) Optimización (nodos que sobran, Code reemplazable por Set/expresiones, lotes, coste de IA).\n4) La mejora nº1 a aplicar esta semana.\nFlujo:\n{{ JSON.stringify($json) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f9b9f68f-c905-4a64-a440-c1c8781ddfae",
+      "name": "Claude (auditor)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 1500,
+          "temperature": 0.1
+        }
+      },
+      "credentials": {
+        "anthropicApi": {
+          "id": "REEMPLAZAR",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "id": "5c76cd94-b091-4738-8637-60521610c999",
+      "name": "Unir con nombre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14ecee38-a68a-496f-808e-ca8839e80244",
+              "name": "bloque",
+              "type": "string",
+              "value": "=<h2>{{ $('Resumir flujo (ahorra tokens)').item.json.nombre }}</h2>{{ $json.text }}<hr>"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a98287ff-27c6-470b-845c-491748e03740",
+      "name": "Juntar informe",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "bloque"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "93e03d45-58c9-4bdc-b5bd-bf77db8470d3",
+      "name": "Enviar informe",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "sendTo": "tu-email@ejemplo.com",
+        "subject": "=Auditoría semanal n8n — {{ $now.toFormat('dd/MM/yyyy') }}",
+        "message": "={{ $json.bloque.join('') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REEMPLAZAR",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cada lunes 8:00": {
+      "main": [
+        [
+          {
+            "node": "Obtener flujos activos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener flujos activos": {
+      "main": [
+        [
+          {
+            "node": "Resumir flujo (ahorra tokens)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir flujo (ahorra tokens)": {
+      "main": [
+        [
+          {
+            "node": "Auditor IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (auditor)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Auditor IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auditor IA": {
+      "main": [
+        [
+          {
+            "node": "Unir con nombre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir con nombre": {
+      "main": [
+        [
+          {
+            "node": "Juntar informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar informe": {
+      "main": [
+        [
+          {
+            "node": "Enviar informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
