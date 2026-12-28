@@ -2,3 +2,4 @@ node_modules/
 .frames/
 package-lock.json
 audio/mix.wav
+*.mp4

@@ -20,5 +20,5 @@ if(!process.argv.includes('--mux')){
   fs.writeFileSync(path.join(tmp,'list.txt'),parts.map(f=>`file '${f}'`).join('\n'));ff(['-f','concat','-safe','0','-i',path.join(tmp,'list.txt'),'-c','copy',silent]);
 }
 const wav=path.join(here,'audio/mix.wav');
-ff(['-i',silent,...(fs.existsSync(wav)?['-i',wav,'-c:a','aac','-b:a','192k','-ar','48000']:[]),'-c:v','copy','-t',String(DUR),'-movflags','+faststart',out]);
+ff(['-i',silent,...(fs.existsSync(wav)?['-i',wav,'-c:a','aac','-b:a','192k','-ar','48000']:[]),'-c:v','libx264','-preset','fast','-crf','19','-maxrate','12M','-bufsize','24M','-pix_fmt','yuv420p','-t',String(DUR),'-movflags','+faststart',out]);
 console.log('wrote',out);
