@@ -10,4 +10,5 @@ h=put(h,'/*FONTS*/',font('Playfair Display','playfair-display')+font('Montserrat
 h=put(h,'/*THREE*/',out.outputFiles[0].text.replace(/<\/script/g,'<\\/script'));
 h=put(h,'/*SHADERS*/',src('shaders.js'));h=put(h,'/*PLATES*/',src('plates.js'));h=put(h,'/*REEL*/',src('reel.js'));
 h=put(h,'/*AUDIO*/',fs.existsSync('audio/mix.mp3')?'data:audio/mpeg;base64,'+b64('audio/mix.mp3'):'');
+h=put(h,'/*MARK*/','data:image/webp;base64,'+b64('brand/logo-mark.webp'));h=put(h,'/*LOGO*/','data:image/webp;base64,'+b64('brand/logo-full.webp'));
 fs.writeFileSync('index.html',h);console.log('index.html',(h.length/1e6).toFixed(2)+' MB');

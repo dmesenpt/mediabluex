@@ -1,11 +1,11 @@
 /* GLSL building blocks. Everything works in linear HDR; tone mapping happens once, in FINAL. */
 const COMMON = /* glsl */ `
 #define PI 3.14159265
-const vec3 NAVY = vec3(.006,.016,.052);
-const vec3 DEEP = vec3(.012,.036,.115);
-const vec3 ICE  = vec3(.42,.72,1.0);
-const vec3 GOLD = vec3(1.0,.62,.27);
-const vec3 CRYSTAL = vec3(.92,.96,1.0);
+const vec3 NAVY = vec3(.034,.021,.010);
+const vec3 DEEP = vec3(.090,.050,.016);
+const vec3 ICE  = vec3(1.0,.82,.56);
+const vec3 GOLD = vec3(1.0,.52,.13);
+const vec3 CRYSTAL = vec3(1.0,.965,.90);
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -29,7 +29,7 @@ float softbox(vec3 d,vec3 n,vec3 up,vec2 half_,float soft){
 }
 vec3 studio(vec3 d){
   d.xz=rot(uEnvRot)*d.xz;
-  vec3 c=mix(vec3(.004,.010,.030),vec3(.03,.075,.19),smoothstep(-.6,1.,d.y));
+  vec3 c=mix(vec3(.014,.009,.005),vec3(.105,.066,.028),smoothstep(-.6,1.,d.y));
   c+=CRYSTAL*5.2*softbox(d,normalize(vec3(-.75,.62,.55)),vec3(0,1,0),vec2(.34,.50),.05);
   c+=ICE*4.2*softbox(d,normalize(vec3(1.,.12,.18)),vec3(0,1,0),vec2(.09,1.2),.04);
   c+=GOLD*3.6*softbox(d,normalize(vec3(.35,-.75,.55)),vec3(0,0,1),vec2(.75,.10),.06);
@@ -68,7 +68,7 @@ void main(){
   vec2 uv=gl_FragCoord.xy/uRes,asp=vec2(uRes.y/uRes.x,1.);
   vec2 off=-nv.xy*(.012+.17*e+.012*film)*uRefr*asp-(uv-uCtr)*uMag;
   vec3 c=vec3(bg(uv+off*(1.-uDisp)).r,bg(uv+off).g,bg(uv+off*(1.+uDisp)).b);
-  c*=mix(vec3(1),vec3(.62,.80,1.0),clamp(e*1.2,0.,1.))*(1.-.45*e);
+  c*=mix(vec3(1),vec3(1.,.86,.62),clamp(e*1.2,0.,1.))*(1.-.45*e);
   c+=ICE*.012*(1.-e);
   vec3 b0=textureLod(uBg,uv,0.).rgb;
   gl_FragColor=vec4(mix(b0,c,uAlpha),uAlpha);
@@ -77,7 +77,7 @@ void main(){
 const LENS_HI = /* glsl */ `
 uniform float uAlpha,uGloss,uBuild,uFilm,uRings,uWire,uCirc,uTime,uGoldRim,uDist,uSweep;uniform sampler2D uCircuit;
 varying vec3 vO,vW,vN;
-vec3 irid(float x){return .5+.5*cos(6.283*(x+vec3(.0,.33,.67)));}
+vec3 irid(float x){return mix(vec3(1.,.72,.34),vec3(1.,.93,.80),.5+.5*cos(6.283*x));}
 void main(){
   float r=length(vO.xy),a=atan(vO.y,vO.x);
   if(r>uBuild*1.02)discard;
@@ -138,9 +138,9 @@ void main(){
     fur+=exp(-pow((s-q)*30.,2.))*.6*smoothstep(.35,.6,ang(a,3.,0.,50.+float(i)));}
   float ridge=exp(-pow((s-col0)*20.,2.));
   float h=fib*(.75+.25*outer)+ridge*.42-cr*.55-cr2*.28-fur*.22;
-  vec3 deep=vec3(.006,.022,.055),mid=vec3(.034,.082,.135),hi=vec3(.25,.37,.44);
+  vec3 deep=vec3(.022,.013,.007),mid=vec3(.130,.082,.044),hi=vec3(.47,.38,.27);
   vec3 c=mix(deep,mid,smoothstep(.05,.6,h));c=mix(c,hi,smoothstep(.52,1.15,h));
-  vec3 am=mix(vec3(.050,.022,.008),vec3(.46,.255,.085),smoothstep(.15,.95,h));
+  vec3 am=mix(vec3(.050,.022,.008),vec3(.44,.215,.055),smoothstep(.15,.95,h));
   float warm=(1.-smoothstep(col0-.02,col0+.20+.18*ang(a,6.,s,60.),s));
   c=mix(c,am,warm*.88);
   c=mix(c,am*.9,smoothstep(.70,.80,ang(a,11.,s*4.,80.))*.35);
@@ -229,7 +229,7 @@ void main(){
         ic+=mix(CRYSTAL,ICE,.5)*pr*vis*.42;}
       float lim=smoothstep(.548,.455,rc);
       vec3 cor=ic*mix(.55,1.,shU);
-      col=mix(scl*mix(vec3(1),vec3(.34,.42,.55),smoothstep(.60,.47,rc)),cor,lim);
+      col=mix(scl*mix(vec3(1),vec3(.52,.43,.34),smoothstep(.60,.47,rc)),cor,lim);
       float F=.026+.97*pow(1.-max(dot(n,-d),0.),5.);
       vec3 rfl=studio(transpose(uEyeRot)*reflect(d,n));
       col+=rfl*F*2.6*smoothstep(.56,.50,rc)*mix(.15,1.,shU);
@@ -250,7 +250,7 @@ const VOID = /* glsl */ `
 uniform float uTime,uGlow,uDust;uniform vec2 uGlowPos;uniform vec3 uGlowCol;varying vec2 vUv;
 void main(){
   vec2 p=(vUv-.5)*vec2(.5625,1.);
-  vec3 c=mix(vec3(.0006,.0013,.0045),NAVY*.42,smoothstep(-.6,.6,p.y+.12*sin(p.x*3.)));
+  vec3 c=mix(vec3(.0024,.0014,.0007),NAVY*.42,smoothstep(-.6,.6,p.y+.12*sin(p.x*3.)));
   float g=length((p-uGlowPos)*vec2(1.,.82));
   c+=uGlowCol*uGlow*(.24*exp(-g*g*15.)+.055*exp(-g*3.6));
   c+=DEEP*.13*fbm2(p*3.+vec2(uTime*.03,-uTime*.02))*uGlow;
@@ -288,6 +288,9 @@ void main(){
   if(uMix.z>0.){vec2 u=z(uScale.z,c);float hz=.5156;
     if(u.y<hz){float d=(hz-u.y);u.x+=sin(u.y*520.+uTime*2.3)*.0045*smoothstep(0.,.12,d)+(n2(vec2(u.x*30.,u.y*240.-uTime*1.4))-.5)*.02*smoothstep(0.,.2,d);}
     o+=lin(texture2D(uP2,clamp(u,0.,1.)).rgb)*uMix.z;}
+  // brand grade: every blue in the plates becomes black, bronze, gold or ivory; warm tones stay
+  float l=dot(o,vec3(.24,.62,.14)),bl=smoothstep(-.10,.22,(o.b-o.r)/max(max(o.b,o.r),1e-4));
+  o=mix(o*vec3(1.05,.93,.72),l*mix(vec3(1.62,.88,.30),vec3(1.04,1.,.90),smoothstep(.12,.62,l)),bl);
   o*=mix(.10,1.,smoothstep(.37,.50,vUv.y+.09*step(.5,uMix.z)));
   gl_FragColor=vec4(o*1.35,1.);
 }`;
@@ -327,9 +330,9 @@ void main(){vK=aK;vO=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=n
 const TOPO_FRAG = /* glsl */ `
 uniform float uAlpha,uGrow,uTime,uDim;varying vec3 vO,vW,vN;varying float vK;
 vec3 ramp(float k){
-  vec3 c=mix(vec3(.010,.035,.13),vec3(.04,.17,.46),smoothstep(0.,.28,k));
-  c=mix(c,vec3(.30,.66,.95),smoothstep(.25,.48,k));c=mix(c,vec3(.93,.95,.92),smoothstep(.45,.64,k));
-  c=mix(c,vec3(1.,.66,.26),smoothstep(.62,.82,k));return mix(c,vec3(.80,.28,.06),smoothstep(.84,1.02,k));}
+  vec3 c=mix(vec3(.030,.016,.006),vec3(.21,.105,.026),smoothstep(0.,.28,k));
+  c=mix(c,vec3(.80,.47,.12),smoothstep(.25,.48,k));c=mix(c,vec3(.97,.90,.76),smoothstep(.45,.64,k));
+  c=mix(c,vec3(.95,.44,.09),smoothstep(.62,.82,k));return mix(c,vec3(.46,.10,.02),smoothstep(.84,1.02,k));}
 void main(){
   float r=length(vO.xy),a=atan(vO.y,vO.x);if(r>uGrow)discard;
   vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(dot(N,V)<0.)N=-N;float ndv=clamp(dot(N,V),0.,1.);
@@ -357,7 +360,7 @@ void main(){
   vec2 p=(vUv-vec2(.5,.632))*vec2(3.10,5.511);
   float persp=1.+p.y*.035+p.x*.03;p*=persp;p=rot(.05*sin(uTime*.35)+.03)*p;p/=uS;
   vec2 pb=(vUv-.5)*vec2(.5625,1.);
-  vec3 c=mix(vec3(.0012,.0028,.009),NAVY*.40,vUv.y)+DEEP*.22*exp(-dot(p,p)*.42);
+  vec3 c=mix(vec3(.0042,.0025,.0012),NAVY*.40,vUv.y)+DEEP*.22*exp(-dot(p,p)*.42);
   float px=fwidth(p.x)*1.2;
   float d=globeD(p,uE);
   vec2 cp=p-vec2(-.445,0.);float dc=length(cp)-.65;
@@ -367,7 +370,7 @@ void main(){
   vec2 q=vec2(p.x>0.?p.x/(1.+uE):p.x,p.y);float rr=length(q),z=sqrt(max(1.-rr*rr,0.));
   vec3 n=normalize(vec3(-q,.55*z+.12));
   float lit=max(dot(n,normalize(vec3(-.45,.35,.75))),0.);
-  vec3 bowl=mix(vec3(.010,.028,.075),vec3(.13,.075,.050),smoothstep(-.35,1.,q.x))*(.22+1.05*lit);
+  vec3 bowl=mix(vec3(.030,.018,.009),vec3(.13,.075,.050),smoothstep(-.35,1.,q.x))*(.22+1.05*lit);
   // retinal vessels branching from the optic disc
   vec2 od=vec2(.80,-.16);vec2 w=q-od;float wa=atan(w.y,-w.x),wr=length(w);float ves=0.;
   for(int i=0;i<6;i++){float fi=float(i);float ba=(fi-2.5)*.50;float bend=ba+sign(ba)*.45*wr+.16*sin(wr*7.+fi*2.3)+.06*sin(wr*19.+fi);
@@ -383,7 +386,7 @@ void main(){
   float th=.055*(1.+.25*smoothstep(-.2,1.,p.x));
   float nx=dot(normalize(p),normalize(vec2(-.5,.85)));
   float scl=smoothstep(-px,px,d)*smoothstep(th+px,th-px,d)*open_;
-  float bev=(d/th);vec3 sc=mix(vec3(.50,.53,.57),vec3(.88,.90,.92),.5+.5*nx)*(.42+.55*sin(clamp(bev,0.,1.)*PI));
+  float bev=(d/th);vec3 sc=mix(vec3(.55,.51,.45),vec3(.92,.89,.83),.5+.5*nx)*(.42+.55*sin(clamp(bev,0.,1.)*PI));
   c=mix(c,sc*.80,scl*uIn);
   float cho=smoothstep(-.030-px,-.030+px,d)*smoothstep(px,-px,d)*open_;c=mix(c,vec3(.15,.045,.022),cho*uIn);
   float ret=exp(-pow((d+.036)/.0095,2.))*open_*smoothstep(-.62,-.45,p.x);c+=GOLD*ret*.52*uIn;
@@ -394,16 +397,16 @@ void main(){
   // cornea
   {float t=.035;float m=smoothstep(t+px,t-px,abs(dc+t*.4))*step(p.x,-.795)*smoothstep(.50,.485,abs(p.y));
    float hl=pow(max(dot(normalize(cp),normalize(vec2(-.75,.66))),0.),26.);
-   c=mix(c,vec3(.10,.22,.36),m*.55*uIn);c+=(ICE*.55+CRYSTAL*2.2*hl)*exp(-pow((dc)/.011,2.))*step(p.x,-.79)*step(abs(p.y),.495)*uIn;}
+   c=mix(c,vec3(.30,.20,.09),m*.55*uIn);c+=(ICE*.55+CRYSTAL*2.2*hl)*exp(-pow((dc)/.011,2.))*step(p.x,-.79)*step(abs(p.y),.495)*uIn;}
   // iris (cut edges) and ciliary body
-  {float y=abs(p.y);float di=seg(vec2(p.x,y),vec2(-.775,.17),vec2(-.80,.44))-.022;c=mix(c,vec3(.10,.24,.36)*(.7+.6*n2(p*60.)),smoothstep(px,-px,di)*uIn);
+  {float y=abs(p.y);float di=seg(vec2(p.x,y),vec2(-.775,.17),vec2(-.80,.44))-.022;c=mix(c,vec3(.34,.20,.08)*(.7+.6*n2(p*60.)),smoothstep(px,-px,di)*uIn);
    float cb=length((vec2(p.x,y)-vec2(-.70,.50))*vec2(1.,1.25))-.075;c=mix(c,vec3(.20,.085,.045),smoothstep(px,-px,cb)*inside*uIn);
    // zonules
    float zo=0.;for(int i=0;i<4;i++){zo+=exp(-pow(seg(vec2(p.x,y),vec2(-.70+float(i)*.018,.45),vec2(-.68+float(i)*.035,.345))/.0035,2.));}c+=ICE*zo*.16*uIn;}
   // crystalline lens
   {vec2 l=(p-vec2(-.615,0.))/vec2(p.x<-.615?.125:.165,.355);float dl=(length(l)-1.)*.14;float m=smoothstep(px,-px,dl);
    vec3 nl=normalize(vec3(l,sqrt(max(1.-dot(l,l),0.))));float f=pow(1.-nl.z,2.2);
-   c=mix(c,c*.70+vec3(.05,.11,.19)+ICE*f*.36,m*uIn);
+   c=mix(c,c*.70+vec3(.17,.115,.050)+ICE*f*.36,m*uIn);
    c+=CRYSTAL*pow(max(dot(nl,normalize(vec3(-.55,.62,.56))),0.),60.)*.9*m*uIn;
    c+=ICE*exp(-pow((length(l)-.72)*26.,2.))*.07*m*uIn;}
   // rays: parallel light bent at the cornea, then at the lens, then to a focus
@@ -417,7 +420,7 @@ void main(){
      float I=(exp(-pow(dy/.0060,2.))+.16*exp(-dy/.030))*mix(1.,.30,past)*stop;
      float front=smoothstep(uRays,uRays-.25,p.x);
      float flow=.70+.50*pow(.5+.5*sin(p.x*9.-uTime*5.5),5.);
-     vec3 col=mix(CRYSTAL*vec3(.85,.94,1.),mix(CRYSTAL,GOLD,.75),outerZ*smoothstep(.02,.15,uPeri));
+     vec3 col=mix(CRYSTAL,mix(CRYSTAL,GOLD,.75),outerZ*smoothstep(.02,.15,uPeri));
      rc+=col*I*front*flow*smoothstep(-1.75,-1.35,p.x*uS);}
    c+=rc*.62;
    float on=smoothstep(uFocus,uFocus+.2,uRays);
@@ -441,19 +444,19 @@ const RING = /* glsl */ `
 uniform float uTime,uR,uDraw,uAmp,uSpin;uniform vec2 uC;varying vec2 vUv;
 void main(){
   vec2 p=(vUv-uC)*vec2(.5625,1.);float r=length(p),a=atan(p.y,p.x);
-  vec3 c=mix(vec3(.0014,.0034,.012),vec3(.0036,.0095,.034),smoothstep(-.7,.5,p.y))+DEEP*.17*exp(-r*r*7.);
+  vec3 c=mix(vec3(.0040,.0024,.0011),vec3(.0190,.0110,.0045),smoothstep(-.7,.5,p.y))+DEEP*.17*exp(-r*r*7.);
   float d=(r-uR);
   float ang=mod(a-uSpin,2.*PI)/(2.*PI);
   float drawn=smoothstep(uDraw,uDraw-.10,abs(fract(a/(2.*PI)+.25)-.5)*2.);
   float cs=.5+.5*cos(a-uSpin);float sweep=.95*pow(cs,9.)+.55*pow(1.-cs,14.);
   float core=exp(-pow(d/.00165,2.)),halo=exp(-abs(d)/.010),wide=exp(-abs(d)/.052);
-  vec3 g=vec3(1.,.70,.36);
+  vec3 g=vec3(1.,.54,.17);
   c+=(g*core*(.55+2.6*sweep)+g*halo*(.08+.62*sweep)+GOLD*wide*(.022+.13*sweep))*drawn*uAmp;
   c+=ICE*exp(-pow((d+.012)/.0022,2.))*.10*drawn*uAmp;
   c+=ICE*.035*smoothstep(0.,-.12,d)*uAmp*(.5+.5*p.y/uR);
   // anamorphic glint riding the sweep
   vec2 gp=p-uR*vec2(cos(uSpin),sin(uSpin));
-  c+=vec3(1.,.82,.55)*(exp(-abs(gp.y)*420.)*exp(-abs(gp.x)*13.)*.9+exp(-dot(gp,gp)*2600.)*2.)*drawn*uAmp;
+  c+=vec3(1.,.76,.44)*(exp(-abs(gp.y)*420.)*exp(-abs(gp.x)*13.)*.9+exp(-dot(gp,gp)*2600.)*2.)*drawn*uAmp;
   gl_FragColor=vec4(c,1.);
 }`;
 
@@ -503,9 +506,9 @@ void main(){
   c*=1.-.55*smoothstep(.35,.85,length(q*vec2(.72,1.)));
   c*=1.-uScrimLo*smoothstep(.46,.24,vUv.y);
   c*=1.-uScrimHi*smoothstep(.66,.84,vUv.y);
-  c=mix(vec3(dot(c,vec3(.25,.60,.15))),c,.84);
-  c=aces(c*1.12);
-  c=pow(c,vec3(1./2.2));
+  c=mix(vec3(dot(c,vec3(.25,.60,.15))),c,1.02);
+  c=aces(c*1.12*vec3(1.02,1.,.93));
+  c=pow(c*vec3(1.,.985,.94),vec3(1./2.2));
   c+=(h21(gl_FragCoord.xy+fract(uTime*7.13)*371.)-.5)*.018*(1.-.5*c);
   gl_FragColor=vec4(c*uFade,1.);
 }`;

@@ -49,7 +49,7 @@ function makeLens(geo=GEO_SOFT){
 
 /* --- water --- */
 function dropGeo(molecule){
-  const parts=molecule?[[0,0,0,1,[.45,.72,1]],[.86,.62,0,.60,[1,1,1]],[-.86,.62,0,.60,[1,1,1]]]:[[0,0,0,1,[.75,.88,1]]];
+  const parts=molecule?[[0,0,0,1,[1,.84,.56]],[.86,.62,0,.60,[1,1,1]],[-.86,.62,0,.60,[1,1,1]]]:[[0,0,0,1,[1,.93,.80]]];
   const pos=[],nor=[],tint=[];for(const[x,y,z,r,c]of parts){const g=new THREE.IcosahedronGeometry(r,molecule?5:8),P=g.attributes.position;for(let i=0;i<P.count;i++){const v=new THREE.Vector3().fromBufferAttribute(P,i),n=v.clone().normalize();pos.push(v.x+x,v.y+y,v.z+z);nor.push(n.x,n.y,n.z);tint.push(...c);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('tint',new THREE.Float32BufferAttribute(tint,3));return g;}
 function drops(n,molecule){const u={uAlpha:{value:1},uGain:{value:1}};const m=new THREE.InstancedMesh(dropGeo(molecule),mat(DROP_VERT,DROP_FRAG,u,{transparent:true}),n);m.frustumCulled=false;m.renderOrder=4;m.u=u;return m;}
@@ -58,7 +58,7 @@ const M4=new THREE.Matrix4(),QT=new THREE.Quaternion(),V3=new THREE.Vector3(),S3
 function points(n,fn,soft=1,size=1){const p=new Float32Array(n*3),d=new Float32Array(n*4),c=new Float32Array(n*3);for(let i=0;i<n;i++)fn(i,(x,y,z)=>p.set([x,y,z],i*3),(s,a=1)=>d.set([s,a,0,0],i*4),(r,g,b)=>c.set([r,g,b],i*3));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aData',new THREE.BufferAttribute(d,4));g.setAttribute('aCol',new THREE.BufferAttribute(c,3));
   const u={uSize:{value:size},uPix:{value:1},uAlpha:{value:1},uSoft:{value:soft}};const m=new THREE.Points(g,mat(PT_VERT,PT_FRAG,u,{depthTest:false,...ADD}));m.frustumCulled=false;m.renderOrder=6;m.u=u;return m;}
-const ICEc=[.42,.72,1],GOLDc=[1,.70,.24],WHT=[.9,.96,1];
+const ICEc=[1,.83,.57],GOLDc=[1,.56,.15],WHT=[1,.97,.90];
 
 /* --- eye plate with lashes --- */
 function makeEye(scene){
@@ -82,7 +82,7 @@ function makeEye(scene){
 
 const newCam=(fov=30)=>{const c=new THREE.PerspectiveCamera(fov,W/H,.02,80);return c;};
 const scene=()=>({bg:new THREE.Scene(),fg:new THREE.Scene(),cam:newCam(),blur:0,env:0,scrimLo:0,scrimHi:0});
-const voidQ=(s,o={})=>{const u={uGlow:{value:o.g??1},uDust:{value:o.d??1},uGlowPos:{value:new THREE.Vector2(...(o.p||[0,.1]))},uGlowCol:{value:new THREE.Vector3(...(o.c||[.05,.11,.26]))}};const q=quad(VOID,u);s.add(q);return u;};
+const voidQ=(s,o={})=>{const u={uGlow:{value:o.g??1},uDust:{value:o.d??1},uGlowPos:{value:new THREE.Vector2(...(o.p||[0,.1]))},uGlowCol:{value:new THREE.Vector3(...(o.c||[.120,.064,.022]))}};const q=quad(VOID,u);s.add(q);return u;};
 
 /* ================= SCENES ================= t is local time in seconds, may run past both ends during transitions */
 const S=[];
@@ -107,7 +107,7 @@ const S=[];
  S.push(s);}
 
 /* 02 — moisture settles on the lens */
-{const V2=new THREE.Vector3();const s=scene();voidQ(s.bg,{g:1.6,p:[0,.02],c:[.05,.13,.30],d:.8});
+{const V2=new THREE.Vector3();const s=scene();voidQ(s.bg,{g:1.6,p:[0,.02],c:[.128,.069,.024],d:.8});
  const lens=makeLens();s.fg.add(lens);const R=rng(21),N=300,D=drops(N,true),B=drops(150);
  const srf=(r,a)=>{const z=-(1.2-Math.sqrt(1.44-r*r))+.27+.016+.040*Math.exp(-(((r-.74)/.16)**2));return[new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,z),new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,Math.sqrt(1.44-r*r)).normalize()];};
  const P=[...Array(N)].map((_,i)=>{const r=.95*Math.sqrt((i+.5)/N),a=i*2.39996,[p,n]=srf(r,a);const o=p.clone().addScaledVector(n,0.55+R()*1.0).add(new THREE.Vector3((R()-.5)*1.6,(R()-.5)*1.6,R()*.6));o.z=Math.min(o.z,.42+.2*R());return{p,n,o,t0:.1+r*2.9+R()*1.0,s:.017+R()*.012,e:[R()*6,R()*6,R()*6],w:R()*6};});
@@ -141,7 +141,7 @@ const S=[];
   lens.rotation.set(-.10+.10*Math.sin(t*.8),.20*Math.sin(t*.62+.4)+.10*pull,t*.12);
   V3.copy(lens.position).project(s.cam);lens.u.uCtr.value.set(V3.x*.5+.5,V3.y*.5+.5);lens.u.uMag.value=mix(mix(-.06,-.26,a),-.36,b);lens.u.uRefr.value=.36;lens.u.uDisp.value=mix(.05,.02,b);
   lens.u.uRings.value=mix(.5,.26,b);const cyc=t<2?t/2:t<4?(t-2)/2:(t-4)/2;lens.u.uSweep.value=mix(-.2,1.3,clamp(cyc));lens.u.uGloss.value=.85;
-  s.env=.1+.42*Math.sin(t*.55);s.scrimLo=mix(.9,.74,b);};
+  s.env=.1+.42*Math.sin(t*.55);s.scrimLo=mix(.9,.74,b);s.scrimHi=.62*(1-b);};
  S.push(s);}
 
 /* 04 — mapping an eye, then designing for it */
@@ -209,7 +209,7 @@ const S=[];
  S.push(s);}
 
 /* 07 — electronics suspended in the lens */
-{const s=scene(),v=voidQ(s.bg,{g:.95,p:[.02,.08],c:[.045,.10,.22],d:.9});const lens=makeLens();s.fg.add(lens);const R=rng(71);
+{const s=scene(),v=voidQ(s.bg,{g:.95,p:[.02,.08],c:[.112,.060,.021],d:.9});const lens=makeLens();s.fg.add(lens);const R=rng(71);
  const N=520,seed=[...Array(N)].map(()=>{const a=R()*6.283,r=.60+.32*R();return{a,r,t:R(),v:.6+R()*.8,s:R(),k:(R()-.5)};});
  const flow=points(N,(i,p,d,c)=>{p(0,0,0);d(.35+R()*.9,1);c(...(seed[i].s>.62?GOLDc:ICEc));},1,.022);lens.add(flow);
  s.update=t=>{s.cam.position.set(0,-.60,mix(8.3,7.7,eio2(-.3,5.2,t)));s.cam.lookAt(0,-.60,0);

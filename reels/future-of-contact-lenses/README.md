@@ -29,3 +29,8 @@ node render.mjs --mux   # keeps the last picture, replaces only the sound
 - `src/plates.js`: phone, monitor and Miami skyline
 - `audio/voN.mp3`: narration, one clip per scene. A missing clip is left open in the mix.
 - `audio/music.mp3`, `audio/voice.mp3`: separate stems
+
+## Brand
+Colours come from the supplied logo: warm black, metallic gold, ivory and bronze.
+- `brand/logo-original.png`: the logo as supplied
+- `brand/clean_logo.py`: removes cut-out residue and writes `logo.png`, `logo-full.webp` (closing card) and `logo-mark.webp` (corner mark)
