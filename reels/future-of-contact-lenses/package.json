@@ -1,0 +1,16 @@
+{
+  "name": "future-of-contact-lenses-reel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audio": "python3 make_audio.py",
+    "build": "node build.mjs",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/montserrat": "^5",
+    "@fontsource-variable/playfair-display": "^5",
+    "esbuild": "^0.25.0",
+    "three": "0.180.0"
+  }
+}

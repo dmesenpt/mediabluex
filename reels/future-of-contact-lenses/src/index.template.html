@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Future of Contact Lenses, 2027 Edition</title>
+<meta name="claude:search" content="A 45-second vertical animated film about the future of contact lenses: 3D glass lenses, a detailed iris, corneal mapping, myopia optics and smart lenses in navy and champagne gold. It plays by itself with voiceover; a viewer can replay it, turn on sound or switch to a clean recording mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#01030a;overflow:hidden}
+body{font-family:Montserrat,Helvetica,Arial,sans-serif;color:#f4f7fc}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#01030a}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block}
+#type{position:absolute;inset:0;text-align:center;opacity:0}.ready #type{opacity:1}
+/* Copy stays inside x 120–960, y 260–1500: clear of the Reels header, caption and action rail */
+.b{position:absolute;left:110px;right:110px;display:flex;flex-direction:column;align-items:center}
+.b>*{visibility:hidden}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;line-height:1.1;text-shadow:0 2px 34px rgba(1,4,14,.75)}
+h1{font-size:98px;letter-spacing:.012em}h2{font-size:82px;letter-spacing:.010em}
+.w{display:inline-block;white-space:nowrap}.c{display:inline-block;will-change:transform,opacity}
+.n{font:400 40px/1 "Playfair Display",Georgia,serif;color:#e7ca91;letter-spacing:.10em;margin-bottom:22px;font-feature-settings:"lnum"}
+.y{font:400 74px/1 "Playfair Display",Georgia,serif;color:#e7ca91;letter-spacing:.20em;margin:30px -.20em 0 0;font-feature-settings:"lnum"}
+.r{width:110px;height:2px;background:linear-gradient(90deg,transparent,#e7ca91 30%,#e7ca91 70%,transparent);margin:30px 0 28px}
+p{font-size:40px;font-weight:400;line-height:1.35;letter-spacing:.012em;color:#dfe9f7;text-shadow:0 1px 22px rgba(1,4,14,.9)}
+.s{font-size:32px;color:#b9cbe4;margin-top:16px}
+.f{display:flex;gap:44px;visibility:visible!important}.f p{visibility:hidden}
+h2.tag{font-size:76px;line-height:1.2}.nm{font:500 54px/1.2 "Playfair Display",Georgia,serif;color:#efd7a7;letter-spacing:.01em}
+.cta{font-size:33px;font-weight:600;letter-spacing:.055em;color:#0a1328;background:linear-gradient(100deg,#d6bc86,#f3e2bd 48%,#d3b67c);padding:29px 46px;border-radius:4px;text-shadow:none;white-space:nowrap}
+.url{font-size:44px;font-weight:500;letter-spacing:.02em;color:#f4f7fc;margin-top:34px}
+#bar{position:fixed;left:0;right:0;bottom:0;height:76px;display:flex;justify-content:center;align-items:center;gap:10px}
+.clean #bar{display:none}.clean,.clean *{cursor:none}
+button{font:500 14px Montserrat,Helvetica,Arial,sans-serif;color:#dfe9f7;background:#0b1630;border:1px solid #2a3c62;border-radius:4px;height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:#14244a}button:focus-visible{outline:2px solid #e7ca91;outline-offset:2px}#replay{color:#0a1328;background:#dcc191;border-color:#dcc191}
+#err{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:24px;font-size:17px;line-height:1.5}
+@media(max-width:480px){#bar{gap:6px}#bar button{padding-left:10px;padding-right:10px;font-size:12px;white-space:nowrap}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="The Future of Contact Lenses, animated film">
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div id="type">
+ <section class="b" style="top:1150px"><h1 data-k="head" data-in=".25,4.45">THE FUTURE OF</h1><h1 data-k="head" data-in=".5,4.5">CONTACT LENSES</h1><div class="y" data-in="1.25,4.55">2027</div></section>
+ <section class="b" style="top:285px"><div class="n" data-in="5.4,10.35">01</div><h2 data-k="head" data-in="5.5,10.4">ADVANCED</h2><h2 data-k="head" data-in="5.7,10.42">HYDRATION</h2><div class="r" data-k="rule" data-in="6.5,10.45"></div><p data-in="6.7,10.45">Designed for lasting comfort.</p></section>
+ <section class="b" style="top:1150px"><div class="n" data-in="11.4,16.35">02</div><h2 data-k="head" data-in="11.5,16.4">NEXT-GENERATION</h2><h2 data-k="head" data-in="11.75,16.42">MULTIFOCALS</h2><div class="r" data-k="rule" data-in="12.2,16.45"></div><div class="f"><p data-in="12.4,16.45">Near.</p><p data-in="13.4,16.45">Intermediate.</p><p data-in="15.1,16.45">Far.</p></div></section>
+ <section class="b" style="top:1150px"><div class="n" data-in="17.4,22.35">03</div><h2 data-k="head" data-in="17.5,22.4">CUSTOM-DESIGNED</h2><h2 data-k="head" data-in="17.75,22.42">LENSES</h2><div class="r" data-k="rule" data-in="18.5,22.45"></div><p data-in="18.7,22.45">As unique as your eyes.</p></section>
+ <section class="b" style="top:1150px"><div class="n" data-in="23.4,28.35">04</div><h2 data-k="head" data-in="23.5,28.4">MYOPIA</h2><h2 data-k="head" data-in="23.7,28.42">MANAGEMENT</h2><div class="r" data-k="rule" data-in="24.5,28.45"></div><p data-in="24.7,28.45">Helping protect children’s vision.</p></section>
+ <section class="b" style="top:285px"><div class="n" data-in="29.4,34.35">05</div><h2 data-k="head" data-in="29.5,34.4">AI-ASSISTED</h2><h2 data-k="head" data-in="29.7,34.42">LENS FITTING</h2><div class="r" data-k="rule" data-in="30.5,34.45"></div><p data-in="30.7,34.45">The next frontier in eye care.</p></section>
+ <section class="b" style="top:1150px"><h2 data-k="head" data-in="35.4,39.4">SMART</h2><h2 data-k="head" data-in="35.55,39.42">CONTACT LENSES</h2><div class="r" data-k="rule" data-in="36.2,39.45"></div><p data-in="36.4,39.45">The future is being explored.</p><p class="s" data-in="36.8,39.45">Currently in research.</p></section>
+ <section class="b" style="top:560px"><h2 class="tag" data-k="head" data-in="40.75">YOUR VISION.</h2><h2 class="tag" data-k="head" data-in="41.0">YOUR FUTURE.</h2><div class="r" data-k="rule" data-in="41.5"></div><div class="nm" data-in="41.7">Dr. Belkis Perez, OD</div><p style="margin-top:12px;font-size:36px" data-in="41.95">Doral, Florida</p></section>
+ <section class="b" style="top:1275px"><div class="cta" data-in="42.3">BOOK YOUR CONTACT LENS EXAM</div><p class="url" data-in="42.6">belkisperezod.com</p></section>
+</div>
+</main>
+<nav id="bar" aria-label="Playback"><button id="replay">Replay</button><button id="play">Pause</button><button id="snd">Sound on</button><button id="rec">Recording mode</button></nav>
+<p id="err">This film needs WebGL 2. Please open it in a current version of Chrome, Safari, Edge or Firefox.</p>
+<audio id="mix" preload="auto" src="/*AUDIO*/"></audio>
+<script>/*THREE*/</script>
+<script>
+if(!document.createElement('canvas').getContext('webgl2'))document.getElementById('err').style.display='grid';else{
+/*SHADERS*/
+/*PLATES*/
+/*REEL*/
+}
+</script>
+</body>
+</html>
