@@ -1,0 +1,62 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Buenos días, 2 de enero de 2027</title>
+<style>
+@font-face{font-family:PF;font-weight:400 900;src:url(assets/playfair.woff2)}@font-face{font-family:MS;font-weight:100 900;src:url(assets/montserrat.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#050302;color:#f8f6f1;text-align:center}
+canvas{position:absolute;inset:0;width:1080px;height:1920px}
+/* Stories: todo lo importante entre y 250 y 1580 */
+.b{position:absolute;left:90px;right:90px;display:flex;flex-direction:column;align-items:center}
+.b>*,.mark{opacity:0}
+.hi{font:500 158px/1.02 PF;letter-spacing:-.005em;text-shadow:0 4px 50px rgba(20,10,2,.55)}
+.r{width:150px;height:2px;background:linear-gradient(90deg,transparent,#e9b456 30%,#e9b456 70%,transparent);margin:44px 0 36px}
+.d{font:600 48px/1.3 MS;letter-spacing:.015em;text-shadow:0 2px 24px rgba(20,10,2,.8)}
+.q{font:400 82px/1.16 PF;text-shadow:0 2px 40px rgba(5,3,2,.95)}.q em{font-style:normal;color:#f0bf62}
+.mark{position:absolute;right:64px;top:262px;width:200px;filter:drop-shadow(0 2px 16px rgba(5,3,2,.9))}
+.logo{width:800px}
+.w{font:400 50px/1.25 PF;margin-top:64px}
+.cta{font:600 46px/1 MS;letter-spacing:.01em;color:#140c04;background:linear-gradient(100deg,#c98a22,#f6d98a 48%,#c07f1c);padding:38px 62px;border-radius:6px;margin-top:40px}
+.tel{font:600 60px/1 MS;margin-top:58px;font-feature-settings:"lnum"}.url{font:500 44px/1 MS;margin-top:32px;color:#f0bf62}.city{font:400 36px/1 MS;margin-top:32px;color:#e6dcc8}
+</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="b" style="top:430px"><div class="hi" data-t=".5,3.75">Buenos</div><div class="hi" data-t=".8,3.8">días</div><div class="r" data-t="1.3,3.8" data-k="r"></div><div class="d" data-t="1.5,3.85">Sábado, 2 de enero de 2027</div></div>
+<img class="mark" src="assets/logo-mark.webp" data-t="4.4,15.7">
+<div class="b" style="top:1120px"><div class="q" data-t="4.4,7.7">Cada mañana es una</div><div class="q" data-t="4.7,7.75">nueva oportunidad</div><div class="q" data-t="5.0,7.8">de ver la vida</div><div class="q" data-t="5.3,7.85"><em>con claridad.</em></div></div>
+<div class="b" style="top:1190px"><div class="q" data-t="8.4,11.7">Cuidar tus ojos</div><div class="q" data-t="8.7,11.75">es cuidar todo lo</div><div class="q" data-t="9.0,11.8"><em>que amas mirar.</em></div></div>
+<div class="b" style="top:1190px"><div class="q" data-t="12.4,15.65">Que este 2027</div><div class="q" data-t="12.7,15.7">te regale salud,</div><div class="q" data-t="13.0,15.75"><em>luz y esperanza.</em></div></div>
+<div class="b" style="top:350px"><img class="logo" src="assets/logo-full.webp" data-t="16.3,99"><div class="w" data-t="17,99">Tu salud visual empieza hoy.</div><div class="cta" data-t="17.4,99">Agenda tu consulta</div><div class="tel" data-t="17.8,99">(305) 239-5890</div><div class="url" data-t="18.1,99">belkisperezod.com</div><div class="city" data-t="18.4,99">Doral, Florida</div></div>
+<script>
+const FS=`#version 300 es
+precision highp float;uniform sampler2D T[5];uniform float t;in vec2 v;out vec4 o;
+float h(float n){return fract(sin(n*91.345)*47453.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ss(float a,float b,float x){return smoothstep(a,b,x);}
+vec2 zoom(vec2 u,vec2 c,float z){return (u-c)/z+c;}
+float D(vec2 a,vec2 b){vec2 d=(a-b)*vec2(1.,16./9.);return length(d);}
+vec3 motes(vec2 u,float s){vec3 c=vec3(0);for(float i=0.;i<26.;i++){float d=h(i+s);vec2 p=vec2(h(i*1.7+s)+.03*sin(t*.5+i),fract(h(i*2.3+s)-t*(.006+.014*d)));float r=.0016+.006*d*d;c+=vec3(1.,.78,.44)*(1.-ss(r*.3,r,D(u,p)))*(.14+.4*h(i*3.1))*(.5+.5*sin(t*(.6+d)+i*2.))*(r>.005?.35:1.);}return c;}
+vec3 sun(vec2 u,float q){vec2 S=vec2(.571,.670);float z=1.02+.055*q/4.5;vec2 w=zoom(u,S,z);float d=max(w.y-.701,0.);
+  w.x+=sin(w.y*410.-t*2.2+sin(w.x*13.+t*.6)*2.)*.0042*ss(0.,.10,d);w.y+=sin(w.y*260.-t*1.7+w.x*9.)*.0011*ss(0.,.08,d);
+  vec3 c=texture(T[0],w).rgb;c=c*mix(vec3(.80,.70,.60),vec3(1.10,.90,.72),ss(-.5,3.6,q));
+  float g=D(w,S);float k=ss(-.4,3.8,q);c+=vec3(1.,.46,.13)*(.46*exp(-g*9.)+.17*exp(-g*2.6))*k;c+=vec3(1.,.86,.6)*exp(-g*34.)*k*.8;
+  float gl=ss(.6,1.,sin(w.y*520.-t*3.+w.x*20.)*.5+.5)*exp(-abs(w.x-S.x)*(16.-22.*d))*ss(0.,.02,d)*exp(-d*7.);c+=vec3(1.,.70,.34)*gl*.5*k;c*=1.-.22*exp(-pow((u.y-.36)*6.5,2.));return c;}
+vec3 eye(vec2 u,float q){vec2 P=vec2(.430,.317);vec2 w=zoom(u,P,1.02+.075*q/4.9);vec2 e=(w-P)*vec2(1.,16./9.);float r=length(e),R=.175;
+  float a=.20*ss(.3,3.0,q);if(r<R&&r>.0){float n=r/R;n=n+a*n*(1.-n)*(1.-n)*2.6;w=P+e/r*n*R/vec2(1.,16./9.);}
+  vec3 c=texture(T[1],w).rgb;float l=ss(-.3,2.6,q);c*=mix(vec3(.62,.55,.48),vec3(1.03,.94,.86),l);
+  float ir=ss(.185,.15,r)*ss(.045,.085,r);c+=c*vec3(1.,.66,.24)*ir*.55*l;
+  float sw=exp(-pow((u.x+u.y*.45-(-.25+.55*q*.62))*5.5,2.));c+=c*vec3(1.,.74,.42)*sw*.5;return c;}
+vec3 lab(vec2 u,float q){vec2 w=zoom(u,vec2(.30,.30),1.10-.06*q/4.9);w.x+=.010-.02*q/4.9;vec3 c=texture(T[2],w).rgb;c*=vec3(1.22,1.04,.84);
+  float b=ss(.0,.5,w.x-.30)*ss(.75,.2,w.y)*(.5+.5*sin(w.x*9.-w.y*12.+t*.25));c+=vec3(1.,.68,.30)*b*.11;return c+motes(u,7.)*.8;}
+vec3 her(vec2 u,float q){vec2 w=zoom(u,vec2(.46,.34),1.015+.06*q/4.9);vec3 c=texture(T[3],w).rgb;float l=ss(-.4,3.2,q);c*=mix(vec3(.84,.76,.66),vec3(1.14,1.02,.88),l);
+  c+=vec3(1.,.66,.28)*exp(-D(u,vec2(-.08,.16))*2.3)*.42*l;return c+motes(u,31.)*.6;}
+vec3 end(vec2 u,float q){vec3 c=texture(T[4],zoom(u,vec2(.5,.67),1.25-.05*q/6.)).rgb;c*=vec3(.20,.13,.07);c+=vec3(1.,.55,.16)*.15*exp(-D(u,vec2(.5,.30))*2.4)*(.9+.1*sin(t*.9));c=mix(c,vec3(.012,.008,.004),ss(.62,1.,u.y)*.7);return c+motes(u,53.)*.75;}
+vec3 S(int i,vec2 u){float q=t-float(i)*4.;if(i==0)return sun(u,q);if(i==1)return eye(u,q);if(i==2)return lab(u,q);if(i==3)return her(u,q);return end(u,q);}
+void main(){vec2 u=vec2(v.x,1.-v.y);int a=int(clamp(floor((t+.45)/4.),0.,4.));float k=ss(-.45,.55,t-float(a)*4.);vec3 c=S(a,u);if(a>0&&k<1.){c=mix(S(a-1,u),c,k);float f=k*(1.-k)*4.;c+=vec3(1.,.58,.22)*f*.16*exp(-D(u,vec2(1.05-.9*k,.35))*1.5);}
+  float lo=(a==0?0.:a==4?0.:k)*.90;if(a==4)lo=.90*(1.-k);c*=1.-lo*ss(.47,.74,u.y);c*=1.-.32*ss(.16,.0,u.y);
+  float l=dot(c,vec3(.25,.6,.15));c=mix(vec3(l),c,1.06);c*=1.-.25*pow(D(u,vec2(.5))*1.02,3.);c=c/(1.+max(c-.82,0.)*.9);
+  c+=(h2(gl_FragCoord.xy+fract(t)*71.)-.5)*.018;c*=ss(-.02,.55,t);o=vec4(c,1.);}`;
+const g=document.getElementById('c').getContext('webgl2',{preserveDrawingBuffer:true}),P=g.createProgram();
+for(const[k,s]of[[g.VERTEX_SHADER,`#version 300 es
+in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`],[g.FRAGMENT_SHADER,FS]]){const x=g.createShader(k);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));g.attachShader(P,x);}
+g.linkProgram(P);g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(P,0,'p');g.vertexAttribPointer(g.getAttribLocation(P,'p'),2,g.FLOAT,false,0,0);
+const E=[...document.querySelectorAll('[data-t]')].map(e=>({e,t:e.dataset.t.split(',').map(Number),r:e.dataset.k}));
+const cl=x=>Math.min(1,Math.max(0,x)),out=x=>1-(1-x)**3;
+window.seek=t=>{g.uniform1f(g.getUniformLocation(P,'t'),t);g.drawArrays(g.TRIANGLES,0,3);for(const{e,t:[a,b],r}of E){const i=out(cl((t-a)/1.1)),x=cl((t-b)/.5+1);e.style.opacity=i*(1-x);e.style.transform=r?`scaleX(${i})`:`translate3d(0,${(1-i)*34-x*14}px,0)`;e.style.filter=(!r&&e.className!=='mark'&&i<1)?`blur(${(1-i)*9}px)`:'';}};
+Promise.all([...['amanecer','ojo','foroptero','paciente','fondo'].map((n,i)=>new Promise((ok,no)=>{const m=new Image;m.onload=()=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,m);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);ok();};m.onerror=no;m.src=`assets/${n}.jpg`;})),...[...document.images].map(i=>i.decode()),document.fonts.load('500 50px PF'),document.fonts.load('500 50px MS')]).then(()=>{g.uniform1iv(g.getUniformLocation(P,'T'),[0,1,2,3,4]);seek(0);window.READY=1;});
+</script></html>
