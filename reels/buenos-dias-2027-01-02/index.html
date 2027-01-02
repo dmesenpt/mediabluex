@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>Buenos días, 2 de enero de 2027</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Good morning, January 2, 2027</title>
 <style>
 @font-face{font-family:PF;font-weight:400 900;src:url(assets/playfair.woff2)}@font-face{font-family:MS;font-weight:100 900;src:url(assets/montserrat.woff2)}
 *{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#050302;color:#f8f6f1;text-align:center}
@@ -17,12 +17,12 @@ canvas{position:absolute;inset:0;width:1080px;height:1920px}
 .tel{font:600 60px/1 MS;margin-top:58px;font-feature-settings:"lnum"}.url{font:500 44px/1 MS;margin-top:32px;color:#f0bf62}.city{font:400 36px/1 MS;margin-top:32px;color:#e6dcc8}
 </style>
 <canvas id="c" width="1080" height="1920"></canvas>
-<div class="b" style="top:430px"><div class="hi" data-t=".5,3.75">Buenos</div><div class="hi" data-t=".8,3.8">días</div><div class="r" data-t="1.3,3.8" data-k="r"></div><div class="d" data-t="1.5,3.85">Sábado, 2 de enero de 2027</div></div>
+<div class="b" style="top:430px"><div class="hi" data-t=".5,3.75">Good</div><div class="hi" data-t=".8,3.8">morning</div><div class="r" data-t="1.3,3.8" data-k="r"></div><div class="d" data-t="1.5,3.85">Saturday, January 2, 2027</div></div>
 <img class="mark" src="assets/logo-mark.webp" data-t="4.4,15.7">
-<div class="b" style="top:1120px"><div class="q" data-t="4.4,7.7">Cada mañana es una</div><div class="q" data-t="4.7,7.75">nueva oportunidad</div><div class="q" data-t="5.0,7.8">de ver la vida</div><div class="q" data-t="5.3,7.85"><em>con claridad.</em></div></div>
-<div class="b" style="top:1190px"><div class="q" data-t="8.4,11.7">Cuidar tus ojos</div><div class="q" data-t="8.7,11.75">es cuidar todo lo</div><div class="q" data-t="9.0,11.8"><em>que amas mirar.</em></div></div>
-<div class="b" style="top:1190px"><div class="q" data-t="12.4,15.65">Que este 2027</div><div class="q" data-t="12.7,15.7">te regale salud,</div><div class="q" data-t="13.0,15.75"><em>luz y esperanza.</em></div></div>
-<div class="b" style="top:350px"><img class="logo" src="assets/logo-full.webp" data-t="16.3,99"><div class="w" data-t="17,99">Tu salud visual empieza hoy.</div><div class="cta" data-t="17.4,99">Agenda tu consulta</div><div class="tel" data-t="17.8,99">(305) 239-5890</div><div class="url" data-t="18.1,99">belkisperezod.com</div><div class="city" data-t="18.4,99">Doral, Florida</div></div>
+<div class="b" style="top:1120px"><div class="q" data-t="4.4,7.7">Every morning is</div><div class="q" data-t="4.7,7.75">a new chance</div><div class="q" data-t="5.0,7.8">to see life</div><div class="q" data-t="5.3,7.85"><em>clearly.</em></div></div>
+<div class="b" style="top:1190px"><div class="q" data-t="8.4,11.7">Caring for your eyes</div><div class="q" data-t="8.7,11.75">is caring for everything</div><div class="q" data-t="9.0,11.8"><em>you love to see.</em></div></div>
+<div class="b" style="top:1190px"><div class="q" data-t="12.4,15.65">May 2027 bring you</div><div class="q" data-t="12.7,15.7">good health,</div><div class="q" data-t="13.0,15.75"><em>light and hope.</em></div></div>
+<div class="b" style="top:350px"><img class="logo" src="assets/logo-full.webp" data-t="16.3,99"><div class="w" data-t="17,99">Your eye health starts today.</div><div class="cta" data-t="17.4,99">Book your eye exam</div><div class="tel" data-t="17.8,99">(305) 239-5890</div><div class="url" data-t="18.1,99">belkisperezod.com</div><div class="city" data-t="18.4,99">Doral, Florida</div></div>
 <script>
 const FS=`#version 300 es
 precision highp float;uniform sampler2D T[5];uniform float t;in vec2 v;out vec4 o;

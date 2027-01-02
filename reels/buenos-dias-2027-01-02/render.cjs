@@ -1,4 +1,4 @@
-// Usage: NODE_PATH="$(npm root -g)" node render.cjs            full 22 s film -> historia-buenos-dias.mp4
+// Usage: NODE_PATH="$(npm root -g)" node render.cjs            full 22 s film -> good-morning-story.mp4
 //        NODE_PATH="$(npm root -g)" node render.cjs still dir t1 t2 ...
 const{chromium}=require('playwright'),{spawn,execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const FPS=30,N=22*FPS,W=4,H=__dirname,T=path.join(H,'.frames');
@@ -9,4 +9,4 @@ const e=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-fra
 for(let i=Math.round(N*w/W);i<Math.round(N*(w+1)/W);i++){await p.evaluate(t=>seek(t),i/FPS);const s=await p.screenshot({type:'jpeg',quality:96});if(!e.stdin.write(s))await new Promise(r=>e.stdin.once('drain',r));if(++n%60===0)console.log(n+'/'+N);}
 e.stdin.end();await new Promise(r=>e.on('close',r));await b.close();}));
 fs.writeFileSync(path.join(T,'l.txt'),parts.map(f=>`file '${f}'`).join('\n'));
-execFileSync('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',path.join(T,'l.txt'),'-i',path.join(H,'musica.wav'),'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-ar','48000','-t','22','-movflags','+faststart',path.join(H,'historia-buenos-dias.mp4')],{stdio:'inherit'});console.log('done');})();
+execFileSync('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',path.join(T,'l.txt'),'-i',path.join(H,'musica.wav'),'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-ar','48000','-t','22','-movflags','+faststart',path.join(H,'good-morning-story.mp4')],{stdio:'inherit'});console.log('done');})();
